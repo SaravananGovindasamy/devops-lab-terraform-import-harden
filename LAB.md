@@ -1,20 +1,14 @@
 # LAB | Terraform: Adopt the Bucket Nobody Documented
 
+**In short:** an S3 bucket was created by hand, with no safety settings and no code. You bring it under Terraform without losing a file, make it safe one setting at a time, and catch a colleague who changes it behind your back.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| a hand-made bucket with customer data, no versioning, no rules, and a `main.tf` with `TODO`s | the same bucket managed by Terraform, with public access blocked, versioning, encryption, a lifecycle rule and HTTPS-only, and a clean teardown |
+
 ## The situation
 
-**Audit request AR-0147** - *Marketing click-export bucket*
-
-| Item | Finding |
-|------|---------|
-| Owner | not recorded |
-| Content | three months of customer click data |
-| Versioning | none |
-| Tags | none |
-| Lifecycle rule | none |
-| Policy | none |
-| In code | no, created by hand in the console |
-
-Dev, your senior engineer, forwards the request with one line: *"There is no documentation for this bucket. All I know is that the marketing export writes into it. Find out what it holds and take it over."* The CTO asks two questions: *"Can you put it under Terraform without losing a single file?"* and *"Can you make sure nobody can quietly change it again?"* A new bucket plus a copy is the lazy answer, and it breaks every link that points to the old one. You will **adopt** the existing bucket with an `import` block, harden it in code one setting at a time, and catch a colleague who changes it behind your back.
+An audit flagged a marketing bucket: three months of customer click data, no owner, no versioning, no rules, created by hand. Your senior engineer: *"Find out what it holds and take it over."* Making a new bucket and copying the data would break every link to the old one, so you **adopt** the existing bucket with an `import` block instead.
 
 > **Your mission**
 > - Bring the existing bucket under Terraform with an `import` block, **without replacing it**
@@ -49,7 +43,7 @@ aws s3 ls s3://$B/exports/
 
 Several of these commands fail with an error. An error is information: say in one sentence what each one means.
 
-2. Open `terraform/main.tf`. The provider and the bucket name are written for you; everything else is `TODO`.
+2. Open `terraform/main.tf` with `nano terraform/main.tf` (`Ctrl+O`, `Enter` saves, `Ctrl+X` closes). The provider and the bucket name are written for you; everything else is `TODO`.
 
 ---
 

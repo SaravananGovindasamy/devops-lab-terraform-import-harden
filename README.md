@@ -10,7 +10,7 @@
 
 1. **Fork** this repository to your own GitHub account (button at the top right).
 2. Clone **your fork** in your Ubuntu environment (WSL on Windows, your OrbStack machine on Mac).
-3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission.
+3. Read the lab below (the same text is in [`LAB.md`](LAB.md)) and follow the mission. A word in angle brackets in a command, like `<handle>` or `<id>`, is a placeholder: replace it, brackets included, with your own value.
 4. Answer the questions in [`SUBMISSION.md`](SUBMISSION.md). Where a question asks for output, paste it in a code block. No screenshots needed.
 5. Commit and push. Open the **Actions** tab of your fork (click *I understand my workflows, go ahead and enable them* the first time). The **Lab check** shows what is still missing.
 6. When the check is green, **submit the URL of your fork** in the course platform.
@@ -20,23 +20,17 @@
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
+**In short:** an S3 bucket was created by hand, with no safety settings and no code. You bring it under Terraform without losing a file, make it safe one setting at a time, and catch a colleague who changes it behind your back.
+
+| You start with | You finish with |
+|----------------|-----------------|
+| a hand-made bucket with customer data, no versioning, no rules, and a `main.tf` with `TODO`s | the same bucket managed by Terraform, with public access blocked, versioning, encryption, a lifecycle rule and HTTPS-only, and a clean teardown |
+
 ## 🎬 The situation
 
 <p align="center"><img src="assets/gifs/situation.gif?v=9fbdd470" width="640" alt="Code, state and the real bucket: the bucket is adopted into state, then the plan shows no changes"></p>
 
-**Audit request AR-0147** - *Marketing click-export bucket*
-
-| Item | Finding |
-|------|---------|
-| Owner | not recorded |
-| Content | three months of customer click data |
-| Versioning | none |
-| Tags | none |
-| Lifecycle rule | none |
-| Policy | none |
-| In code | no, created by hand in the console |
-
-Dev, your senior engineer, forwards the request with one line: *"There is no documentation for this bucket. All I know is that the marketing export writes into it. Find out what it holds and take it over."* The CTO asks two questions: *"Can you put it under Terraform without losing a single file?"* and *"Can you make sure nobody can quietly change it again?"* A new bucket plus a copy is the lazy answer, and it breaks every link that points to the old one. You will **adopt** the existing bucket with an `import` block, harden it in code one setting at a time, and catch a colleague who changes it behind your back.
+An audit flagged a marketing bucket: three months of customer click data, no owner, no versioning, no rules, created by hand. Your senior engineer: *"Find out what it holds and take it over."* Making a new bucket and copying the data would break every link to the old one, so you **adopt** the existing bucket with an `import` block instead.
 
 > [!IMPORTANT]
 > **Your mission**
@@ -73,7 +67,7 @@ aws s3 ls s3://$B/exports/
 
 Several of these commands fail with an error. An error is information: say in one sentence what each one means.
 
-2. Open `terraform/main.tf`. The provider and the bucket name are written for you; everything else is `TODO`.
+2. Open `terraform/main.tf` with `nano terraform/main.tf` (`Ctrl+O`, `Enter` saves, `Ctrl+X` closes). The provider and the bucket name are written for you; everything else is `TODO`.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
