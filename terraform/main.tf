@@ -40,8 +40,17 @@ locals {
 #                  resource "aws_s3_bucket" "exports". Run terraform plan: it must say
 #                  "1 to import" and nothing to destroy.
 #
+# Example for Part 2 (remove the # at the start of each line when you reach Part 2, not before):
+# resource "aws_s3_bucket_public_access_block" "exports" {
+#   bucket                  = aws_s3_bucket.exports.id
+#   block_public_acls       = true
+#   block_public_policy     = true
+#   ignore_public_acls      = true
+#   restrict_public_buckets = true
+# }
+#
 # TODO 2 (Part 2): make it safe, in code. One resource per setting (AWS provider v6):
-#   - aws_s3_bucket_public_access_block   all four options true
+#   - aws_s3_bucket_public_access_block   all four options true   (the example above: uncomment it)
 #   - aws_s3_bucket_versioning            Enabled
 #   - aws_s3_bucket_server_side_encryption_configuration   AES256
 #   - aws_s3_bucket_lifecycle_configuration   expire objects under "exports/" after 30 days,

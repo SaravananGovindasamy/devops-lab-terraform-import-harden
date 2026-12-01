@@ -101,7 +101,7 @@ Apply it (`terraform apply`). Check that the three files are still there. The bu
 
 ## Part 2 - Harden it, one setting at a time
 
-In AWS provider v6 each S3 setting is its own resource. Add them, running `terraform plan` after **each** one so you see what it promises:
+In AWS provider v6 each S3 setting is its own resource. The first one, the public access block, is in `main.tf` as a commented example: remove the `#` at the start of its lines, then write the others the same way (`bucket = aws_s3_bucket.exports.id` in each). Run `terraform plan` after **each** one so you see what it promises:
 
 | Resource | Setting |
 |----------|---------|
