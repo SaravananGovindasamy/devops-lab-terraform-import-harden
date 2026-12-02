@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Creates "the bucket nobody documented", the way it was done by hand in the console. Run once: ./setup.sh
+export AWS_DEFAULT_REGION=us-east-1 AWS_REGION=us-east-1   # this lab lives in us-east-1, whatever your CLI default is
 set -u
 cd "$(dirname "$0")"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null) || { echo "No working AWS credentials (aws sts get-caller-identity fails)." >&2; exit 1; }

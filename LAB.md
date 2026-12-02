@@ -23,6 +23,20 @@ An audit flagged a marketing bucket: three months of customer click data, no own
 
 ---
 
+## Words you will meet
+
+| Word | In plain words |
+|------|----------------|
+| **Terraform** | you describe the infrastructure you want in text files, and Terraform makes AWS match |
+| **resource** | one thing Terraform manages, such as a bucket. `resource "aws_s3_bucket" "exports" {...}` |
+| **state** | Terraform's notebook of what it built. It compares the notebook, your code and the real world |
+| **plan / apply** | `plan` shows what would change without changing anything; `apply` does it |
+| **import** | tell Terraform "this thing that already exists is the one in my code", so it adopts instead of creating |
+| **drift** | the real world no longer matches the code, because somebody changed it by hand |
+| **lifecycle rule** | an automatic rule on the bucket, such as "delete objects after 30 days" |
+
+---
+
 ## Part 0 - Meet the bucket
 
 1. **Fork** this repository, clone it, then create the old bucket:
@@ -68,6 +82,19 @@ Read the plan **before** anything else. It must say `1 to import` and `0 to dest
 
 > **Think** The plan says `update in-place` for the bucket even though you wrote almost nothing. What is it changing? (Look at the tags: where do they come from?)
 
+<details>
+<summary>Show the resource block that goes with the import</summary>
+
+```hcl
+resource "aws_s3_bucket" "exports" {
+  bucket = local.bucket
+}
+```
+
+The `import` block says *which real bucket*, the `resource` block says *what the code says about it*. Both use the same name `exports`.
+
+</details>
+
 Apply it (`terraform apply`). Check that the three files are still there. The bucket is now in your state file.
 
 ---
@@ -83,6 +110,51 @@ In AWS provider v6 each S3 setting is its own resource. The first one, the publi
 | `aws_s3_bucket_server_side_encryption_configuration` | `AES256` |
 | `aws_s3_bucket_lifecycle_configuration` | one rule: expire objects under the prefix `exports/` after **30 days**, and expire **noncurrent** versions after **30 days** |
 | `aws_s3_bucket_policy` | `Deny` every request where `aws:SecureTransport` is `false` |
+
+<details>
+<summary>Show a hint for the two hardest resources (lifecycle and HTTPS-only policy)</summary>
+
+```hcl
+resource "aws_s3_bucket_lifecycle_configuration" "exports" {
+  bucket     = aws_s3_bucket.exports.id
+  depends_on = [aws_s3_bucket_versioning.exports]
+
+  rule {
+    id     = "expire-exports"
+    status = "Enabled"
+    filter {
+      prefix = "exports/"
+    }
+    expiration {
+      days = 30
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "https_only" {
+  bucket     = aws_s3_bucket.exports.id
+  depends_on = [aws_s3_bucket_public_access_block.exports]
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "DenyInsecureTransport"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = "s3:*"
+      Resource  = [aws_s3_bucket.exports.arn, "${aws_s3_bucket.exports.arn}/*"]
+      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+    }]
+  })
+}
+```
+
+Versioning needs `versioning_configuration { status = "Enabled" }` and encryption needs `rule { apply_server_side_encryption_by_default { sse_algorithm = "AES256" } }`. I checked that this code is valid Terraform; you still have to read the plan before you apply it.
+
+</details>
 
 Notes: the lifecycle resource must wait for versioning (`depends_on`), and the policy must wait for the public access block, or AWS rejects one of them with a conflict. When Terraform says "Conflict" or "OperationAborted", that is a dependency you did not write down.
 
