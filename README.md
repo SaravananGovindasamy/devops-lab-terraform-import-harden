@@ -63,7 +63,18 @@ An audit flagged a marketing bucket: three months of customer click data, no own
 
 ## Part 0 - Meet the bucket
 
-1. **Fork** this repository, clone it, then create the old bucket:
+1. **Fork** this repository and clone it.
+
+Before you start, check your tools (the Day 4 lesson shows how to install Terraform):
+
+```bash
+terraform version   # 1.10 or newer
+aws sts get-caller-identity
+```
+
+If `terraform` is not found, the lab's check scripts will stop with "Terraform is not installed". Install it first.
+
+2. Create the old bucket:
 
 ```bash
 ./setup.sh
@@ -81,7 +92,7 @@ aws s3 ls s3://$B/exports/
 
 Several of these commands fail with an error. An error is information: say in one sentence what each one means.
 
-2. Open `terraform/main.tf` with `nano terraform/main.tf` (`Ctrl+O`, `Enter` saves, `Ctrl+X` closes). The provider and the bucket name are written for you; everything else is `TODO`.
+3. Open `terraform/main.tf` with `nano terraform/main.tf` (`Ctrl+O`, `Enter` saves, `Ctrl+X` closes). The provider and the bucket name are written for you; everything else is `TODO`.
 
 <p align="center"><img src="assets/divider.svg" alt="" width="100%"></p>
 
@@ -179,7 +190,7 @@ resource "aws_s3_bucket_policy" "https_only" {
 }
 ```
 
-Versioning needs `versioning_configuration { status = "Enabled" }` and encryption needs `rule { apply_server_side_encryption_by_default { sse_algorithm = "AES256" } }`. I checked that this code is valid Terraform; you still have to read the plan before you apply it.
+Versioning needs `versioning_configuration { status = "Enabled" }` and encryption needs `rule { apply_server_side_encryption_by_default { sse_algorithm = "AES256" } }`. This code is valid Terraform, but you still have to read the plan before you apply it.
 
 </details>
 
