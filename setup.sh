@@ -2,6 +2,7 @@
 # Creates "the bucket nobody documented", the way it was done by hand in the console. Run once: ./setup.sh
 export AWS_DEFAULT_REGION=us-east-1 AWS_REGION=us-east-1   # this lab lives in us-east-1, whatever your CLI default is
 set -u
+if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then echo "Run this without sudo: ./setup.sh (with sudo, the files it creates belong to root)." >&2; exit 1; fi
 cd "$(dirname "$0")"
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null) || { echo "No working AWS credentials (aws sts get-caller-identity fails)." >&2; exit 1; }
 STUDENT=$(bash "$(dirname "$0")/.lab/handle.sh") || exit 1

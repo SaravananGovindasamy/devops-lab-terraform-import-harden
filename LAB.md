@@ -56,6 +56,8 @@ If `terraform` is not found, the lab's check scripts will stop with "Terraform i
 ./setup.sh
 ```
 
+Run it **without** `sudo`.
+
 It creates `clippy-exports-<your handle>-<your account id>` with three customer files under `exports/`. Look at it in the console and with the CLI: what does it have, and what is missing?
 
 ```bash
