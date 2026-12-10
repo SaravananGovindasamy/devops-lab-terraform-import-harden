@@ -14,7 +14,7 @@ Answer in your own words. Where a question asks for output, paste it in a code b
 
 **Your answer:**
 
-```json
+```text
 Terraform will perform the following actions:
 
   # aws_s3_bucket_lifecycle_configuration.exports will be created
@@ -102,7 +102,7 @@ The first time when we try to import an existing bucket into terraform to mainta
 
 `terraform plan` that shows what changes are made to the bucket are as follows:
 
-```json
+```text
 Terraform will perform the following actions:
 
   # aws_s3_bucket_lifecycle_configuration.exports will be created
